@@ -6,6 +6,7 @@ import { userRouter } from './routes/user';
 import { subscriptionRouter } from './routes/subscription';
 import { paymentRouter } from './routes/payment';
 import { newsRouter } from './routes/news';
+import { videoRouter } from './routes/video';
 import { webhookRouter } from './routes/webhook';
 import { adminRouter } from './routes/admin';
 
@@ -27,6 +28,9 @@ export function setupRoutes(app: Express, prisma: PrismaClient, redis: Redis) {
 
   // 新闻路由
   app.use(`${apiPrefix}/news`, newsRouter(prisma));
+
+  // 视频路由
+  app.use(`${apiPrefix}/videos`, videoRouter(prisma));
 
   // Webhook路由 (无需API前缀)
   app.use('/webhooks', webhookRouter(prisma));

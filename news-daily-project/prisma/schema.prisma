@@ -296,6 +296,82 @@ model DailyDigest {
   @@map("daily_digests")
 }
 
+// 视频源表
+model VideoSource {
+  id          String   @id @default(uuid())
+  name        String
+  url         String
+  rank        Int      // 全球排名
+  category    String
+  language    String
+  isActive    Boolean  @default(true) @map("is_active")
+  rateLimit   Int?     @map("rate_limit")
+  lastFetched DateTime? @map("last_fetched")
+  fetchCount  Int      @default(0) @map("fetch_count")
+  errorCount  Int      @default(0) @map("error_count")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  videoItems  VideoItem[]
+
+  @@map("video_sources")
+}
+
+// 视频表
+model VideoItem {
+  id              String    @id @default(uuid())
+  sourceId        String    @map("source_id")
+  externalId      String?   @map("external_id")
+  title           String
+  description     String?
+  url             String
+  videoUrl        String    @map("video_url")
+  thumbnailUrl    String    @map("thumbnail_url")
+  duration        Int       // 视频时长（秒）
+  viewCount       Int       @default(0) @map("view_count")
+  publishedAt     DateTime  @map("published_at")
+  source          String
+  category        String
+  language        String
+  rank            Int       // 网站内排名
+  status          String    @default("published") // published, withdrawn, delisted
+  withdrawnAt     DateTime? @map("withdrawn_at")
+  withdrawnReason String?   @map("withdrawn_reason")
+  version         Int       @default(1)
+  aiSummary       String?   @map("ai_summary")
+  aiTags          String[]  @map("ai_tags")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  sourceRef    VideoSource    @relation(fields: [sourceId], references: [id])
+  playLogs     VideoPlayLog[]
+
+  @@unique([externalId, sourceId], name: "externalId_sourceId")
+  @@index([status, publishedAt])
+  @@index([category, status])
+  @@index([rank, sourceId])
+  @@map("video_items")
+}
+
+// 视频播放记录表
+model VideoPlayLog {
+  id          String    @id @default(uuid())
+  userId      String    @map("user_id")
+  videoId     String    @map("video_id")
+  startTime   DateTime  @map("start_time")
+  endTime     DateTime? @map("end_time")
+  watchDuration Int      @default(0) @map("watch_duration") // 观看时长（秒）
+  deviceInfo  Json?     @map("device_info")
+  browserInfo Json?     @map("browser_info")
+  playbackMode String?   @map("playback_mode") // fullscreen, pip, landscape, portrait
+  createdAt   DateTime  @default(now()) @map("created_at")
+
+  user   User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  video  VideoItem @relation(fields: [videoId], references: [id])
+
+  @@map("video_play_logs")
+}
+
 // 系统配置表
 model SystemConfig {
   id        String   @id @default(uuid())
